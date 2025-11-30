@@ -39,9 +39,9 @@
     <actions>
         <action id="pro.shion.developer.gitmojiplugin.action.GitmojiAction"
                 class="pro.shion.developer.gitmojiplugin.action.GitmojiAction"
-                text="Gitmoji"
+                text="Insert Gitmoji"
                 description="Insert a gitmoji emoji into your commit message"
-                icon="AllIcons.Vcs.Commit">
+                icon="AllIcons.Actions.IntentionBulbGrey">
             <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
         </action>
     </actions>

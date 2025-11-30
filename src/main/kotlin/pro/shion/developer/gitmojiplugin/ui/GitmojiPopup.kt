@@ -8,11 +8,13 @@ import com.intellij.openapi.ui.popup.util.BaseListPopupStep
 import com.intellij.ui.awt.RelativePoint
 import pro.shion.developer.gitmojiplugin.model.Gitmoji
 import pro.shion.developer.gitmojiplugin.service.GitmojiService
+import java.awt.Component
 import java.awt.Point
 
 class GitmojiPopup(
     private val project: Project,
     private val editor: Editor?,
+    private val sourceComponent: Component?,
     private val gitmojiService: GitmojiService
 ) {
     fun show() {
@@ -35,12 +37,26 @@ class GitmojiPopup(
 
         val popup = JBPopupFactory.getInstance()
             .createListPopup(step)
+            .apply {
+                setMinimumSize(java.awt.Dimension(500, 300))
+                setMaximumSize(java.awt.Dimension(600, 400))
+            }
 
-        editor?.let {
-            // Show popup above the editor component (commit message field)
-            val point = RelativePoint(it.component, Point(0, 0))
-            popup.show(point)
-        } ?: popup.showCenteredInCurrentWindow(project)
+        when {
+            editor != null -> {
+                // Show popup above the editor component (commit message field)
+                val point = RelativePoint(editor.component, Point(0, 0))
+                popup.show(point)
+            }
+            sourceComponent != null -> {
+                // Show popup relative to the button that was clicked
+                popup.showUnderneathOf(sourceComponent)
+            }
+            else -> {
+                // Fallback to center of window
+                popup.showCenteredInCurrentWindow(project)
+            }
+        }
     }
 
     private fun insertGitmoji(gitmoji: Gitmoji) {
@@ -49,15 +65,12 @@ class GitmojiPopup(
             val caretModel = it.caretModel
             val offset = caretModel.offset
 
-            val currentText = document.text
-            val textToInsert = if (offset == 0 || currentText.isEmpty()) {
-                "${gitmoji.emoji} "
-            } else {
-                "${gitmoji.emoji} "
-            }
+            val textToInsert = "${gitmoji.emoji} "
 
-            document.insertString(offset, textToInsert)
-            caretModel.moveToOffset(offset + textToInsert.length)
+            com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project) {
+                document.insertString(offset, textToInsert)
+                caretModel.moveToOffset(offset + textToInsert.length)
+            }
         }
     }
 }
