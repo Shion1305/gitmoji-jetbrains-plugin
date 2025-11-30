@@ -15,6 +15,9 @@ class GitmojiAction : AnAction(), DumbAware {
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
 
+        logger.info("=== GITMOJI ACTION TRIGGERED ===")
+        logger.info("Project: ${project.name}")
+
         // Get the commit message control from VCS
         val commitMessageControl = e.getData(VcsDataKeys.COMMIT_MESSAGE_CONTROL)
         logger.info("VcsDataKeys.COMMIT_MESSAGE_CONTROL: $commitMessageControl")
