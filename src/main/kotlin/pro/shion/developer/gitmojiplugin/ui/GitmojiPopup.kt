@@ -1,7 +1,9 @@
 package pro.shion.developer.gitmojiplugin.ui
 
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.ui.popup.PopupStep
 import com.intellij.openapi.ui.popup.util.BaseListPopupStep
@@ -10,6 +12,8 @@ import pro.shion.developer.gitmojiplugin.model.Gitmoji
 import pro.shion.developer.gitmojiplugin.service.GitmojiService
 import java.awt.Component
 import java.awt.Point
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 
 class GitmojiPopup(
     private val project: Project,
@@ -55,17 +59,30 @@ class GitmojiPopup(
     }
 
     private fun insertGitmoji(gitmoji: Gitmoji) {
-        editor?.let {
-            val document = it.document
-            val caretModel = it.caretModel
-            val offset = caretModel.offset
+        val logger = Logger.getInstance(GitmojiPopup::class.java)
+        val textToInsert = "${gitmoji.emoji} "
 
-            val textToInsert = "${gitmoji.emoji} "
+        if (editor != null) {
+            logger.info("Editor found, inserting gitmoji: $textToInsert")
+            val document = editor.document
+            val caretModel = editor.caretModel
+            val offset = caretModel.offset
 
             com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project) {
                 document.insertString(offset, textToInsert)
                 caretModel.moveToOffset(offset + textToInsert.length)
             }
+        } else {
+            logger.warn("Editor is null, copying gitmoji to clipboard: $textToInsert")
+            // Fallback: copy to clipboard
+            val clipboard = Toolkit.getDefaultToolkit().systemClipboard
+            clipboard.setContents(StringSelection(textToInsert), null)
+
+            Messages.showInfoMessage(
+                project,
+                "Gitmoji ${gitmoji.emoji} copied to clipboard. Please paste it manually.",
+                "Gitmoji Copied"
+            )
         }
     }
 }
