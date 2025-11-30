@@ -3,17 +3,13 @@ package pro.shion.developer.gitmojiplugin.ui
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
+import com.intellij.openapi.ui.popup.PopupStep
+import com.intellij.openapi.ui.popup.util.BaseListPopupStep
 import com.intellij.ui.awt.RelativePoint
-import com.intellij.ui.components.JBList
-import com.intellij.ui.components.JBLabel
 import pro.shion.developer.gitmojiplugin.model.Gitmoji
 import pro.shion.developer.gitmojiplugin.service.GitmojiService
 import java.awt.Component
-import java.awt.Dimension
 import java.awt.Point
-import javax.swing.DefaultListCellRenderer
-import javax.swing.JList
-import javax.swing.ListSelectionModel
 
 class GitmojiPopup(
     private val project: Project,
@@ -24,21 +20,22 @@ class GitmojiPopup(
     fun show() {
         val gitmojis = gitmojiService.getAllGitmojis()
 
-        // Create a JBList with custom renderer
-        val list = JBList(gitmojis).apply {
-            selectionMode = ListSelectionModel.SINGLE_SELECTION
-            cellRenderer = GitmojiListCellRenderer()
+        val step = object : BaseListPopupStep<Gitmoji>("Select Gitmoji", gitmojis) {
+            override fun getTextFor(value: Gitmoji): String {
+                return "${value.emoji}  ${value.code} - ${value.description}"
+            }
+
+            override fun onChosen(selectedValue: Gitmoji?, finalChoice: Boolean): PopupStep<*>? {
+                if (selectedValue != null && finalChoice) {
+                    insertGitmoji(selectedValue)
+                }
+                return FINAL_CHOICE
+            }
+
+            override fun isSpeedSearchEnabled(): Boolean = true
         }
 
-        val popup = JBPopupFactory.getInstance()
-            .createListPopupBuilder(list)
-            .setTitle("Select Gitmoji")
-            .setMinSize(Dimension(500, 300))
-            .setItemChosenCallback {
-                val selectedGitmoji = list.selectedValue as? Gitmoji
-                selectedGitmoji?.let { insertGitmoji(it) }
-            }
-            .createPopup()
+        val popup = JBPopupFactory.getInstance().createListPopup(step)
 
         when {
             editor != null -> {
@@ -70,23 +67,5 @@ class GitmojiPopup(
                 caretModel.moveToOffset(offset + textToInsert.length)
             }
         }
-    }
-}
-
-private class GitmojiListCellRenderer : DefaultListCellRenderer() {
-    override fun getListCellRendererComponent(
-        list: JList<*>?,
-        value: Any?,
-        index: Int,
-        isSelected: Boolean,
-        cellHasFocus: Boolean
-    ): Component {
-        val component = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus)
-
-        if (value is Gitmoji) {
-            text = "${value.emoji}  ${value.code} - ${value.description}"
-        }
-
-        return component
     }
 }
