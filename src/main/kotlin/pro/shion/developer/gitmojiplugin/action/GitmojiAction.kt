@@ -5,7 +5,6 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAware
-import com.intellij.openapi.vcs.ui.CommitMessage
 import pro.shion.developer.gitmojiplugin.service.GitmojiService
 import pro.shion.developer.gitmojiplugin.ui.GitmojiPopup
 import java.awt.Component
