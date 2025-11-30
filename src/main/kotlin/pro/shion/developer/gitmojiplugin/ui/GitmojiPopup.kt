@@ -36,11 +36,9 @@ class GitmojiPopup(
         }
 
         val popup = JBPopupFactory.getInstance()
-            .createListPopup(step)
-            .apply {
-                setMinimumSize(java.awt.Dimension(500, 300))
-                setMaximumSize(java.awt.Dimension(600, 400))
-            }
+            .createListPopupBuilder(step)
+            .setMinSize(java.awt.Dimension(500, 300))
+            .createPopup()
 
         when {
             editor != null -> {
