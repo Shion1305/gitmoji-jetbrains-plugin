@@ -1,0 +1,48 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <!-- Unique identifier of the plugin. It should be FQN. It cannot be changed between the plugin versions. -->
+    <id>pro.shion.developer.gitmojiPlugin</id>
+
+    <!-- Public plugin name should be written in Title Case.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-name -->
+    <name>Gitmoji</name>
+
+    <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
+    <vendor url="https://github.com/shion-app">shion-app</vendor>
+
+    <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
+    <description><![CDATA[
+        Add gitmojis to your commit messages easily!<br><br>
+        This plugin integrates <a href="https://gitmoji.dev">gitmoji.dev</a> into your JetBrains IDE,
+        allowing you to quickly insert emojis into your commit messages.<br><br>
+        <strong>Features:</strong>
+        <ul>
+            <li>Click the Gitmoji button in the commit message toolbar</li>
+            <li>Browse and search through 80+ standardized commit emojis</li>
+            <li>Instantly insert emojis at the beginning of your commit message</li>
+            <li>Follow the gitmoji.dev convention for meaningful commit messages</li>
+        </ul>
+    ]]></description>
+
+    <!-- Product and plugin compatibility requirements.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
+
+    <!-- Extension points defined by the plugin.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceImplementation="pro.shion.developer.gitmojiplugin.service.GitmojiService"/>
+    </extensions>
+
+    <actions>
+        <action id="pro.shion.developer.gitmojiplugin.action.GitmojiAction"
+                class="pro.shion.developer.gitmojiplugin.action.GitmojiAction"
+                text="Gitmoji"
+                description="Insert a gitmoji emoji into your commit message"
+                icon="AllIcons.Vcs.Commit">
+            <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
+        </action>
+    </actions>
+</idea-plugin>
